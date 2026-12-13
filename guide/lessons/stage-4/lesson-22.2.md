@@ -118,7 +118,7 @@ claude mcp add chrome-devtools --scope user -- npx chrome-devtools-mcp@latest
 
 桌面预览通过，不等于手机上的按钮能用。复用 [Lesson 17.13 的植物交换练习](../stage-3/lesson-1.13.md)，这次只验收一件事：点「报名参加」后，手机是否真的显示报名填写区。
 
-**工具与权限。** [phone-harness](https://github.com/phone-harness/phone-harness) 是选用工具，不随 cc4pm 默认安装。可按上游文档把本地 CLI 接入 Claude Code 或 Codex：iPhone 使用已配对的 Mac、iPhone 镜像及所需系统权限；Android 使用 ADB，须在测试机主动批准调试连接。只用自有测试机。设备未连接、权限不足、锁屏或读屏不可靠时，停下交给操作者，不继续盲点。镜像 OCR 和 Android 界面树都可能漏掉文字或未标注图标。
+**工具与权限。** [phone-harness](https://github.com/phone-harness/phone-harness) 是选用工具，不随 cc4pm 默认安装。可按上游文档把本地 CLI 接入 Claude Code 或 Codex：iPhone 使用已配对的 Mac、iPhone 镜像及所需系统权限；Android 使用 ADB，须在测试机主动批准调试连接。只用自有测试机。设备未连接、权限不足、锁屏或读屏不可靠时，停下交给操作者，不继续盲点。镜像 OCR 和 Android 界面树都可能漏掉文字。为避免把读屏、输入限制误判为页面故障，基础验收用双语锚点和英文数字假名：Android 的 ADB `type_text` 只支持 ASCII，iPhone 镜像的中文 OCR 也有[已知限制](https://github.com/phone-harness/phone-harness/issues/91)。中文识别、中文输入可以另测，不要求在手机上安装额外应用。
 
 把下面保存为 `plant-swap.html`，在自己的测试手机上用浏览器打开它的静态预览。预览只包含这一文件，无后端、无提交；不要用真实报名链接，不要把自己的登录页或业务目录分享出来。正常版不加参数；在同一个地址加 `?broken=1` 得到故障对照。
 
@@ -134,12 +134,12 @@ claude mcp add chrome-devtools --scope user -- npx chrome-devtools-mcp@latest
   #signup { margin-top: 55vh; padding-bottom: 4rem; }
 </style>
 <main>
-  <h1>社区植物交换</h1>
+  <h1>社区植物交换 · Plant Swap</h1>
   <p>周六 14:00，社区活动室。试换植物：绿萝。</p>
-  <button id="join" type="button">报名参加</button>
+  <button id="join" type="button">报名参加 · Join</button>
   <section id="signup" hidden aria-labelledby="signup-title">
-    <h2 id="signup-title">填写报名资料（测试）</h2>
-    <label for="nickname">测试昵称</label>
+    <h2 id="signup-title">填写报名资料（测试） · Signup Form</h2>
+    <label for="nickname">测试昵称 · Nickname</label>
     <input id="nickname" type="text" autocomplete="off">
     <p>仅供练习，没有提交按钮。</p>
   </section>
@@ -155,11 +155,11 @@ claude mcp add chrome-devtools --scope user -- npx chrome-devtools-mcp@latest
 </html>
 ```
 
-1. **先看。** 读取屏幕，确认活动时间、地点和「报名参加」。若目标不唯一，先停下。
-2. **再做，再看。** 点击一次，再向下滑动。必须看到「填写报名资料（测试）」和「测试昵称」输入框，才输入假名「测试学员」。重新读屏或截图核对输入值。不提交。
-3. **跑故障对照。** 用全新标签页打开 `?broken=1`，仍然只点一次并滚动。即使工具说点击成功，只要填写区没出现，就必须判失败；不要尝试输入、跳过断言或用页面源码替代手机观察。
+1. **先看。** 读取屏幕，确认 `Plant Swap` 和唯一的 `Join` 按钮；操作前确认填写区未显示。文字没识别到时，先用手机截图核对，不凭猜测点击。
+2. **再做，再看。** 点击一次，向下滑动核对 `Signup Form` 和 `Nickname` 输入框都实际可见，再输入 `PlantTester42`。收起键盘（若遮挡输入框），重新读屏或截图，确认输入框内的值和预期完全一致。不提交。
+3. **跑故障对照。** 用全新标签页打开 `?broken=1`，只点一次，按同样方式向下滑到页底。只有能清楚看见页面并确认标题和输入框均未出现，才记为「故障对照命中」；工具的点击回执和页面源码都不算证据。若读屏和截图均无法判断、或无法输入／核对昵称，记为「验收受阻」，注明是观察还是输入问题，不判定页面故障。
 
-验收记录：手机系统／屏幕尺寸、正常版的前后可见文字、故障版未出现填写区的证据。截图只保留含测试数据的页面，避开通知、真实账户和个人照片。没有真机就写「未运行」，不能把电脑预览、点击回执或另一平台的结果算作本机通过。
+验收记录：手机系统／屏幕尺寸、正常版点击前后的可见文字与昵称回读值、故障版到达页底且没有填写区的证据。截图只保留含测试数据的页面，避开通知、真实账户和个人照片。没有真机就写「未运行」，不能把电脑预览、点击回执或另一平台的结果算作本机通过。
 
 ## 常见问题
 
