@@ -114,6 +114,53 @@ claude mcp add chrome-devtools --scope user -- npx chrome-devtools-mcp@latest
 
 注意：同一项目不要同时启用太多浏览器 MCP。你可以把 Playwright MCP 用于脚本化 E2E，把 Chrome DevTools MCP 用于调试与性能诊断；如果 Claude 开始在工具之间反复切换，就明确指定“本轮只用 Chrome DevTools MCP”。
 
+## 选做：用手机核对植物交换报名页
+
+桌面预览通过，不等于手机上的按钮能用。复用 [Lesson 17.13 的植物交换练习](../stage-3/lesson-1.13.md)，这次只验收一件事：点「报名参加」后，手机是否真的显示报名填写区。
+
+**工具与权限。** [phone-harness](https://github.com/phone-harness/phone-harness) 是选用工具，不随 cc4pm 默认安装。可按上游文档把本地 CLI 接入 Claude Code 或 Codex：iPhone 使用已配对的 Mac、iPhone 镜像及所需系统权限；Android 使用 ADB，须在测试机主动批准调试连接。只用自有测试机。设备未连接、权限不足、锁屏或读屏不可靠时，停下交给操作者，不继续盲点。镜像 OCR 和 Android 界面树都可能漏掉文字或未标注图标。
+
+把下面保存为 `plant-swap.html`，在自己的测试手机上用浏览器打开它的静态预览。预览只包含这一文件，无后端、无提交；不要用真实报名链接，不要把自己的登录页或业务目录分享出来。正常版不加参数；在同一个地址加 `?broken=1` 得到故障对照。
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社区植物交换 · 测试页</title>
+<style>
+  body { max-width: 32rem; margin: auto; padding: 1rem; font: 1rem/1.6 system-ui; }
+  button, input { font: inherit; padding: .6rem; }
+  #signup { margin-top: 55vh; padding-bottom: 4rem; }
+</style>
+<main>
+  <h1>社区植物交换</h1>
+  <p>周六 14:00，社区活动室。试换植物：绿萝。</p>
+  <button id="join" type="button">报名参加</button>
+  <section id="signup" hidden aria-labelledby="signup-title">
+    <h2 id="signup-title">填写报名资料（测试）</h2>
+    <label for="nickname">测试昵称</label>
+    <input id="nickname" type="text" autocomplete="off">
+    <p>仅供练习，没有提交按钮。</p>
+  </section>
+</main>
+<script>
+  const broken = new URLSearchParams(location.search).get('broken') === '1';
+  if (!broken) {
+    document.querySelector('#join').addEventListener('click', () => {
+      document.querySelector('#signup').hidden = false;
+    });
+  }
+</script>
+</html>
+```
+
+1. **先看。** 读取屏幕，确认活动时间、地点和「报名参加」。若目标不唯一，先停下。
+2. **再做，再看。** 点击一次，再向下滑动。必须看到「填写报名资料（测试）」和「测试昵称」输入框，才输入假名「测试学员」。重新读屏或截图核对输入值。不提交。
+3. **跑故障对照。** 用全新标签页打开 `?broken=1`，仍然只点一次并滚动。即使工具说点击成功，只要填写区没出现，就必须判失败；不要尝试输入、跳过断言或用页面源码替代手机观察。
+
+验收记录：手机系统／屏幕尺寸、正常版的前后可见文字、故障版未出现填写区的证据。截图只保留含测试数据的页面，避开通知、真实账户和个人照片。没有真机就写「未运行」，不能把电脑预览、点击回执或另一平台的结果算作本机通过。
+
 ## 常见问题
 
 **Q: 校验代理说 "Page loads cleanly" 是什么意思？**
